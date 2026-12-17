@@ -1,0 +1,7 @@
+audit:
+  ignorePrune: true
+autoDedupe: true
+minimumReleaseAge: 4320
+provenance: true
+saveExact: true
+strictPeerDependencies: true

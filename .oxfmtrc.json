@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/oxformatter/configuration_schema.json",
+  "jsdoc": true,
+  "printWidth": 120,
+  "singleQuote": true,
+  "sortImports": true,
+  "sortPackageJson": true,
+  "sortTailwindcss": true
+}
