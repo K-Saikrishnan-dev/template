@@ -1,0 +1,101 @@
+#:schema https://www.schemastore.org/prek.json
+
+default_install_hook_types = ["post-checkout", "post-merge", "post-rewrite", "pre-commit", "pre-push"]
+
+[update]
+cooldown_days = 3
+
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "check-added-large-files" },
+  { id = "check-case-conflict" },
+  { id = "check-executables-have-shebangs" },
+  { id = "check-illegal-windows-names" },
+  { id = "check-json" },
+  { id = "check-json5" },
+  { id = "check-jsonc" },
+  { id = "check-merge-conflict" },
+  { id = "check-shebang-scripts-are-executable" },
+  { id = "check-symlinks" },
+  { id = "check-toml" },
+  { id = "check-vcs-permalinks" },
+  { id = "check-xml" },
+  { id = "check-yaml", args = ["--unsafe"] },
+  { id = "deny-filename-pattern", name = "deny spaces in filenames", args = ['\s'] },
+  { id = "destroyed-symlinks" },
+  { id = "detect-private-key" },
+  { id = "end-of-file-fixer" },
+  { id = "fix-byte-order-marker" },
+  { id = "forbid-new-submodules" },
+  { id = "mixed-line-ending" },
+  { id = "trailing-whitespace" },
+]
+
+[[repos]]
+repo = "https://github.com/pre-commit/pre-commit-hooks"
+rev = "v6.0.0"
+hooks = [{ id = "detect-aws-credentials", args = ["--allow-missing-credentials"] }, { id = "name-tests-test" }]
+
+[[repos]]
+repo = "https://github.com/gitleaks/gitleaks"
+rev = "v8.30.1"
+hooks = [{ id = "gitleaks" }]
+
+[[repos]]
+repo = "https://github.com/crate-ci/typos"
+rev = "v1.53.0"
+hooks = [{ id = "typos" }]
+
+[[repos]]
+repo = "https://github.com/oxc-project/mirrors-oxfmt"
+rev = "v0.83.0"
+hooks = [{ id = "oxfmt" }]
+
+[[repos]]
+repo = "https://github.com/oxc-project/mirrors-oxlint"
+rev = "v1.98.0"
+hooks = [{ id = "oxlint" }]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "install",
+    name = "install",
+    language = "system",
+    entry = "mise run install",
+    groups = ["local"],
+    pass_filenames = false,
+    stages = ["post-checkout", "post-merge", "post-rewrite"],
+  },
+  {
+    id = "mise-lock",
+    name = "mise-lock",
+    language = "system",
+    entry = "mise lock",
+    groups = ["local"],
+    pass_filenames = false,
+    stages = ["pre-commit", "pre-push"],
+  },
+  {
+    id = "gh-actions-lock",
+    name = "gh-actions-lock",
+    language = "system",
+    entry = "gh actions-lock",
+    groups = ["local"],
+    files = { glob = ".github/workflows/*.yaml" },
+    pass_filenames = false,
+    stages = ["pre-commit", "pre-push"],
+  },
+
+  {
+    id = "audit:pnpm",
+    name = "audit:pnpm",
+    language = "system",
+    entry = "mise run audit:pnpm",
+    files = { glob = ["package*.json", "pnpm*.yaml"] },
+    # stages = ["pre-commit", "pre-push"],
+    pass_filenames = false
+  }
+]

@@ -1,0 +1,57 @@
+[settings]
+idiomatic_version_file_enable_tools = ["go", "node", "python", "rust"]
+lockfile = true
+minimum_release_age = "3d"
+
+[settings.pipx]
+uvx = true
+
+[tools]
+gh = { version = "latest", postinstall = "gh extension install github/gh-actions-lock" }
+ls-lint = "latest"
+node = "latest"
+pnpm = "latest"
+prek = "latest"
+typos = "latest"
+
+[tasks.install]
+run = [
+  "pnpm install --frozen-lockfile",
+  "prek install --install-hooks",
+]
+
+[tasks."audit:pnpm"]
+run = [
+  "pnpm audit deprecations",
+  "pnpm audit engines",
+  "pnpm audit signatures",
+  "pnpm audit",
+]
+
+[tasks."lint:commitlint:head"]
+run = ["pnpm commitlint --last"]
+
+[tasks."lint:commitlint:pr"]
+usage = '''
+flag "--from <from>"
+flag "--to <to>"
+'''
+run = ["pnpm commitlint --from ${usage_from} --to ${usage_to}"]
+
+[tasks."lint:ls-lint"]
+run = "ls-lint"
+
+[tasks."lint:prek"]
+run = "prek run --all-files"
+
+[tasks."lint:prek:ci"]
+run = "prek run --all-files --no-group=local"
+
+[tasks."lint:prek:staged"]
+run = "prek run"
+
+[tasks."test"]
+run = "mise --version"  # TODO: Replace with actual test command
+
+[tasks.typos]
+run = "typos"

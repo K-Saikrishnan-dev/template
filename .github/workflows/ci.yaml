@@ -1,0 +1,149 @@
+name: ci
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+  push:
+    tags: ['*']
+    branches: ['main']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PREK_HOME: ~/.cache/prek
+  PNPM_CONFIG_CACHE_DIR: ~/.cache/.pnpm-store
+  MISE_CACHE_DIR: ~/.cache/mise
+
+jobs:
+  setup:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - &checkout
+        uses: actions/checkout@v7.0.1
+
+      - &checkout_full
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - &cache_mise
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ env.MISE_CACHE_DIR }}/downloads-cas
+          key: mise-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock') }}
+
+      - &cache_pnpm
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ env.PNPM_CONFIG_CACHE_DIR }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - &cache_prek
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ env.PREK_HOME }}
+          key: prek-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('prek.toml') }}
+
+      - &setup_mise
+        uses: jdx/mise-action@v5.6.2
+        with:
+          auto_update: true
+          cache: false
+          minimum_release_age: 3d
+
+      - &install_deps
+        name: 'install'
+        run: mise run install
+
+  verify_actions_lock:
+    name: 'verify:actions.lock'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/gh-actions-lock@verify/v0.5.1
+
+  lint_commitlint_head:
+    name: 'lint:commitlint:head'
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *cache_mise
+      - *cache_pnpm
+      - *cache_prek
+      - *setup_mise
+      - *install_deps
+
+      - name: 'lint:commitlint:head'
+        run: mise run lint:commitlint:head
+
+  lint_commitlint_pr:
+    name: 'lint:commitlint:pr'
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout_full
+      - *cache_mise
+      - *cache_prek
+      - *cache_pnpm
+      - *setup_mise
+      - *install_deps
+
+      - name: 'lint:commitlint:pr'
+        if: github.event_name == 'pull_request'
+        run: mise run lint:commitlint:pr --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
+
+  lint_ls-lint:
+    name: 'lint:ls-lint'
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *cache_mise
+      - *cache_pnpm
+      - *cache_prek
+      - *setup_mise
+      - *install_deps
+
+      - name: 'lint:ls-lint'
+        run: mise run lint:ls-lint
+
+  lint_prek:
+    name: 'lint:prek'
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *cache_mise
+      - *cache_pnpm
+      - *cache_prek
+      - *setup_mise
+      - *install_deps
+
+      - name: 'lint:prek'
+        run: mise run lint:prek:ci
+
+  test:
+    name: 'test'
+    permissions:
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout_full
+      - *cache_mise
+      - *cache_pnpm
+      - *cache_prek
+      - *setup_mise
+      - *install_deps
+
+      - name: 'test'
+        run: mise run test
+
+      - uses: SonarSource/sonarqube-auth-action@v1.2.0
+
+      - uses: SonarSource/sonarqube-scan-action@v9.0.0
