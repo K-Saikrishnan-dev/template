@@ -1,0 +1,8 @@
+default: true
+line-length: true
+MD013:
+  line_length: 500
+  code_block_line_length: 120
+  heading_line_length: 120
+  tables: false
+MD024: false

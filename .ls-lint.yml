@@ -1,0 +1,6 @@
+ls:
+  .json: kebab-case | SCREAMING_SNAKE_CASE
+  .md: kebab-case | SCREAMING_SNAKE_CASE
+
+ignore:
+  - node_modules

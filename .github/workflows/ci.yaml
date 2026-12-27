@@ -1,0 +1,85 @@
+name: ci
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+  push:
+    tags: ["*"]
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PNPM_CONFIG_CACHE_DIR: ~/.cache/.pnpm-store
+  MISE_CACHE_DIR: ~/.cache/mise
+
+jobs:
+  setup:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - &checkout
+        uses: actions/checkout@v7.0.1
+
+      - &checkout_full
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - &cache_mise
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ env.MISE_CACHE_DIR }}/downloads-cas
+          key: mise-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock') }}
+
+      - &cache_pnpm
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ env.PNPM_CONFIG_CACHE_DIR }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - &setup_mise
+        uses: jdx/mise-action@v5.6.2
+        with:
+          auto_update: true
+          cache: false
+          minimum_release_age: 3d
+
+      - &install_deps
+        name: "install"
+        run: mise run install
+
+  test:
+    permissions:
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout_full
+      - *cache_mise
+      - *cache_pnpm
+      - *setup_mise
+      - *install_deps
+
+      - name: "test"
+        run: mise run test
+
+      - uses: SonarSource/sonarqube-auth-action@v1.2.0
+
+      - uses: SonarSource/sonarqube-scan-action@v9.0.0
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *cache_mise
+      - *cache_pnpm
+      - *setup_mise
+      - *install_deps
+
+      - name: "build"
+        run: mise run build
