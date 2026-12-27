@@ -58,6 +58,21 @@ rev = "v1.98.0"
 hooks = [{ id = "oxlint" }]
 
 [[repos]]
+repo = "https://github.com/astral-sh/uv-pre-commit"
+rev = "0.14.0"
+hooks = [{ id = "uv-audit" }, { id = "uv-lock" }, { id = "uv-sync" }]
+
+[[repos]]
+repo = "https://github.com/astral-sh/ruff-pre-commit"
+rev = "v0.17.8"
+hooks = [{ id = "ruff-check", args = ["--fix"] }, { id = "ruff-format" }]
+
+[[repos]]
+repo = "https://github.com/astral-sh/ty-pre-commit"
+rev = "v1.5.0"
+hooks = [{ id = "ty" }]
+
+[[repos]]
 repo = "local"
 hooks = [
   {

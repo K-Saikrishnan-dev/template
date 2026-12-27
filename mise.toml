@@ -12,7 +12,10 @@ ls-lint = "latest"
 node = "latest"
 pnpm = "latest"
 prek = "latest"
+ruff = "latest"
+ty = "latest"
 typos = "latest"
+uv = "latest"
 
 [tasks.install]
 run = [
