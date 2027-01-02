@@ -12,11 +12,11 @@ informed:
 
 ## Decision Drivers
 
-* <!-- decision driver -->
+- <!-- decision driver -->
 
 ## Considered Options
 
-* <!-- option -->
+- <!-- option -->
 
 ## Decision Outcome
 
@@ -26,8 +26,8 @@ We rejected option "", because
 
 ### Consequences
 
-* Good, because
-* Bad, because
+- Good, because
+- Bad, because
 
 ### Confirmation
 
@@ -35,8 +35,8 @@ We rejected option "", because
 
 ### <!-- title of option -->
 
-* Good, because
-* Neutral, because
-* Bad, because
+- Good, because
+- Neutral, because
+- Bad, because
 
 ## More Information

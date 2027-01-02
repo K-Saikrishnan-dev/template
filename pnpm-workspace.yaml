@@ -2,6 +2,8 @@ audit:
   ignorePrune: true
   level: 'moderate'
 autoDedupe: true
+lockfile:
+  includeResolutionSettings: true
 minimumReleaseAge: 4320
 provenance: true
 saveExact: true

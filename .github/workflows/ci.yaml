@@ -6,8 +6,8 @@ permissions:
 on:
   pull_request:
   push:
-    tags: ["*"]
-    branches: ["main"]
+    tags: ['*']
+    branches: ['main']
   workflow_dispatch:
 
 concurrency:
@@ -51,7 +51,7 @@ jobs:
           minimum_release_age: 3d
 
       - &install_deps
-        name: "install"
+        name: 'install'
         run: mise run install
 
   test:
@@ -65,7 +65,7 @@ jobs:
       - *setup_mise
       - *install_deps
 
-      - name: "test"
+      - name: 'test'
         run: mise run test
 
       - uses: SonarSource/sonarqube-auth-action@v1.2.0
@@ -81,5 +81,5 @@ jobs:
       - *setup_mise
       - *install_deps
 
-      - name: "build"
+      - name: 'build'
         run: mise run build

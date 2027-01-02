@@ -18,21 +18,13 @@ typos = "latest"
 uv = "latest"
 
 [tasks.install]
-run = [
-  "pnpm install --frozen-lockfile",
-  "prek install --install-hooks",
-]
+run = ["pnpm install --frozen-lockfile", "prek install --install-hooks"]
 
 [tasks."audit:pnpm"]
-run = [
-  "pnpm audit deprecations",
-  "pnpm audit engines",
-  "pnpm audit signatures",
-  "pnpm audit",
-]
+run = ["pnpm audit deprecations", "pnpm audit engines", "pnpm audit signatures", "pnpm audit"]
 
 [tasks.build]
-run = "mise --version"  # TODO: Replace with actual build command
+run = "mise --version" # TODO: Replace with actual build command
 
 [tasks."lint:commitlint:head"]
 run = ["pnpm commitlint --last"]
@@ -60,7 +52,7 @@ run = "prek run --all-files --no-group=local"
 run = "prek run"
 
 [tasks."test"]
-run = "mise --version"  # TODO: Replace with actual test command
+run = "mise --version" # TODO: Replace with actual test command
 
 [tasks.typos]
 run = "typos"
