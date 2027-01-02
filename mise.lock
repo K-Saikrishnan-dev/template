@@ -131,7 +131,10 @@ url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip"
 [[tools.pnpm]]
 version = "12.31.0"
 backend = "aqua:pnpm/pnpm"
-specifiers = ["latest"]
+specifiers = [
+    "12.31.0",
+    "latest",
+]
 
 [tools.pnpm."platforms.linux-arm64"]
 checksum = "sha256:5bc2b54b4840527a9490445953c73c15613042f90a17a046aa80d01ea7677327"
